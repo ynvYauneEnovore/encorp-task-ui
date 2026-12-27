@@ -70,3 +70,10 @@ export const priorities: Record<Priority, Look> = {
 		tone: 'badge-danger'
 	}
 };
+
+/** Etiquetas escritas con comas. */
+export const labelsOf = (text: string) =>
+	text
+		.split(',')
+		.map((label) => label.trim())
+		.filter(Boolean);
