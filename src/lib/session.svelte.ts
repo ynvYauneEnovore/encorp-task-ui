@@ -42,17 +42,18 @@ class Session {
 		// Keycloak ya está llevando a su página de entrada.
 		if (!signedIn) return new Promise<void>(() => {});
 		this.#keycloak = keycloak;
-		connect(config.api, { token: () => this.#token(keycloak), tenant: () => this.tenantId });
+		connect(config.api, { token: () => this.token(), tenant: () => this.tenantId });
 		this.#adopt((await body(api.PUT('/v1/me'))).data);
 	}
 
-	async #token(keycloak: Keycloak): Promise<string> {
+	/** Un token vigente; lo renueva si está por vencer. */
+	async token(): Promise<string> {
 		try {
-			await keycloak.updateToken(30);
+			await this.#keycloak?.updateToken(30);
 		} catch {
-			await keycloak.login();
+			await this.#keycloak?.login();
 		}
-		return keycloak.token ?? '';
+		return this.#keycloak?.token ?? '';
 	}
 
 	#adopt(me: Schemas['Me']) {
@@ -67,7 +68,9 @@ class Session {
 		this.#adopt((await body(api.GET('/v1/me'))).data);
 	}
 
+	/** Una organización ajena se ignora: puede venir de un enlace. */
 	choose(tenantId: string) {
+		if (!this.me?.memberships.some(({ tenant_id }) => tenant_id === tenantId)) return;
 		this.tenantId = tenantId;
 		remember(TENANT_KEY, tenantId);
 	}
