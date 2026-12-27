@@ -5,6 +5,7 @@ import {
 	FolderKanban,
 	House,
 	ListTodo,
+	Newspaper,
 	ScrollText,
 	Sparkles,
 	Users
@@ -20,6 +21,7 @@ export interface NavItem {
 		| '/(panel)/tasks'
 		| '/(panel)/activity'
 		| '/(panel)/reports'
+		| '/(panel)/web/posts'
 		| '/(panel)/members'
 		| '/(panel)/organization'
 		| '/(panel)/audit'
@@ -65,6 +67,17 @@ const groups = (): NavGroup[] => [
 				label: t('Reportes'),
 				icon: ChartColumn,
 				permission: 'report:read'
+			}
+		]
+	},
+	{
+		label: t('Sitio web'),
+		items: [
+			{
+				route: '/(panel)/web/posts',
+				label: t('Artículos'),
+				icon: Newspaper,
+				permission: 'web:read'
 			}
 		]
 	},
