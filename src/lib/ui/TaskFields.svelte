@@ -1,7 +1,14 @@
 <script lang="ts">
 	import type { Schemas } from '#lib/api/client.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { priorities, statuses, type Priority, type Task, type TaskStatus } from '#lib/tasks.ts';
+	import {
+		labelsOf,
+		priorities,
+		statuses,
+		type Priority,
+		type Task,
+		type TaskStatus
+	} from '#lib/tasks.ts';
 
 	interface Props {
 		task: Task;
@@ -22,12 +29,6 @@
 	const options = $derived(
 		milestones.filter(({ id, status }) => status === 'OPEN' || id === task.milestone_id)
 	);
-
-	const labels = (text: string) =>
-		text
-			.split(',')
-			.map((label) => label.trim())
-			.filter(Boolean);
 </script>
 
 <fieldset class="card card-body form" {disabled}>
@@ -93,7 +94,7 @@
 		<input
 			class="input"
 			value={task.labels.join(', ')}
-			onchange={({ currentTarget }) => onchange({ labels: labels(currentTarget.value) })}
+			onchange={({ currentTarget }) => onchange({ labels: labelsOf(currentTarget.value) })}
 		/>
 		<span class="field-hint">{t('Sepáralas con comas.')}</span>
 	</label>
