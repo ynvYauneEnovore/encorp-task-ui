@@ -79,6 +79,11 @@ class Session {
 		return this.membership?.permissions.includes(permission) ?? false;
 	}
 
+	/** Nombre, correo y clave se cambian en Keycloak. */
+	async manageAccount() {
+		await this.#keycloak?.accountManagement();
+	}
+
 	async signOut() {
 		await this.#keycloak?.logout({ redirectUri: location.origin });
 	}
