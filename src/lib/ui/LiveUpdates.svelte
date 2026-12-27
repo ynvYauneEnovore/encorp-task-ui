@@ -2,8 +2,10 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { onMount } from 'svelte';
+	import { alertAbout } from '#lib/alerts.ts';
 	import { inbox } from '#lib/inbox.svelte.ts';
 	import { live, TASKS } from '#lib/live.svelte.ts';
+	import { preferences } from '#lib/preferences.svelte.ts';
 
 	let pending: ReturnType<typeof setTimeout> | undefined;
 	let stale = false;
@@ -23,6 +25,7 @@
 
 	onMount(() => {
 		count();
+		void preferences.load().catch(() => {});
 		const stop = live.start();
 		// Sin conexión en vivo el panel funciona igual, solo que no se actualiza solo.
 		stop.catch(() => {});
@@ -43,7 +46,10 @@
 			live.on('task_comment', refresh),
 			live.on('task_dependency', refresh),
 			live.on('task_attachment', refresh),
-			live.on('notification', count)
+			live.on('notification', ({ type }) => {
+				count();
+				void alertAbout(type).catch(() => {});
+			})
 		];
 		return () => listeners.forEach((off) => off());
 	});
