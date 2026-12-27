@@ -36,6 +36,9 @@
 		<div class="toolbar">
 			<span class="mono text-muted">{project.key_code}</span>
 			<span class="badge {status.tone}">{status.label}</span>
+			<a class="btn btn-primary" href={resolve(`/(panel)/tasks?project_id=${project.id}`)}>
+				{t('Ver tareas')}
+			</a>
 			{#if editable}
 				<button class="btn btn-secondary" onclick={() => (editing = true)}>{t('Editar')}</button>
 			{/if}
