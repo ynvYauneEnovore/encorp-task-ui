@@ -6,6 +6,8 @@
 	import { session } from '#lib/session.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
 
+	import RunningTimer from './RunningTimer.svelte';
+
 	let { onmenu }: { onmenu: () => void } = $props();
 
 	const memberships = $derived(session.me?.memberships ?? []);
@@ -38,6 +40,7 @@
 		<span class="tenant truncate">{session.membership?.tenant_name ?? ''}</span>
 	{/if}
 
+	<RunningTimer />
 	<select
 		class="select language"
 		aria-label={t('Idioma')}
