@@ -1,10 +1,10 @@
-import { Building2, House, Users } from '@lucide/svelte';
+import { Building2, FolderKanban, House, Users } from '@lucide/svelte';
 import { t } from './i18n/index.svelte';
 import type { Permission } from './session.svelte';
 
 export interface NavItem {
 	/** Ruta de SvelteKit; `resolve` la convierte en dirección. */
-	route: '/(panel)' | '/(panel)/members' | '/(panel)/organization';
+	route: '/(panel)' | '/(panel)/projects' | '/(panel)/members' | '/(panel)/organization';
 	label: string;
 	icon: typeof House;
 	/** Sin él, la entrada no se muestra. La API decide de todos modos. */
@@ -20,6 +20,17 @@ export interface NavGroup {
 
 const groups = (): NavGroup[] => [
 	{ label: t('General'), items: [{ route: '/(panel)', label: t('Inicio'), icon: House }] },
+	{
+		label: t('Trabajo'),
+		items: [
+			{
+				route: '/(panel)/projects',
+				label: t('Proyectos'),
+				icon: FolderKanban,
+				permission: 'project:read'
+			}
+		]
+	},
 	{
 		label: t('Administración'),
 		items: [
