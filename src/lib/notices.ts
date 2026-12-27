@@ -1,3 +1,4 @@
+import { resolve } from '$app/paths';
 import type { Schemas } from './api/client';
 import { t } from './i18n/index.svelte';
 import { statuses, type TaskStatus } from './tasks';
@@ -5,6 +6,8 @@ import { statuses, type TaskStatus } from './tasks';
 interface Detail {
 	to?: TaskStatus;
 	excerpt?: string;
+	/** En los avisos del sitio: la página que los abre. */
+	link?: string;
 }
 
 /** La API describe `meta` solo como un objeto. */
@@ -36,4 +39,17 @@ export function headline({ type, actor_name, meta }: Notice): string {
 /** Las primeras palabras del comentario, si el aviso las trae. */
 export function excerpt({ meta }: Notice): string {
 	return meta?.excerpt ?? '';
+}
+
+/** La página donde se atiende el aviso; nulo si su tarea ya no existe. */
+export function destination({ type, task_id, meta }: Notice): string | null {
+	const id = new URLSearchParams(meta?.link?.split('?')[1]).get('id') ?? '';
+	switch (type) {
+		case 'WEB_MESSAGE':
+			return resolve(`/(panel)/web/messages?id=${id}`);
+		case 'WEB_COMMENT':
+			return resolve(`/(panel)/web/comments?id=${id}`);
+		default:
+			return task_id ? resolve('/(panel)/tasks/[id]', { id: task_id }) : null;
+	}
 }
