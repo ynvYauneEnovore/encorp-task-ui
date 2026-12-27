@@ -1,0 +1,100 @@
+<script lang="ts">
+	import { goto, invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { Menu, Moon, Sun } from '@lucide/svelte';
+	import { language, t, type Locale } from '#lib/i18n/index.svelte.ts';
+	import { session } from '#lib/session.svelte.ts';
+	import { theme } from '#lib/theme.svelte.ts';
+
+	let { onmenu }: { onmenu: () => void } = $props();
+
+	const memberships = $derived(session.me?.memberships ?? []);
+
+	async function changeTenant(tenantId: string) {
+		session.choose(tenantId);
+		// Lo que estaba abierto pertenece a la organización anterior.
+		await goto(resolve('/(panel)'));
+		await invalidateAll();
+	}
+</script>
+
+<header>
+	<button class="btn btn-ghost btn-icon menu" aria-label={t('Abrir menú')} onclick={onmenu}>
+		<Menu size={18} />
+	</button>
+
+	{#if memberships.length > 1}
+		<select
+			class="select tenant"
+			aria-label={t('Organización')}
+			value={session.tenantId}
+			onchange={({ currentTarget }) => changeTenant(currentTarget.value)}
+		>
+			{#each memberships as { tenant_id, tenant_name } (tenant_id)}
+				<option value={tenant_id}>{tenant_name}</option>
+			{/each}
+		</select>
+	{:else}
+		<span class="tenant truncate">{session.membership?.tenant_name ?? ''}</span>
+	{/if}
+
+	<select
+		class="select language"
+		aria-label={t('Idioma')}
+		value={language.locale}
+		onchange={({ currentTarget }) => language.choose(currentTarget.value as Locale)}
+	>
+		<option value="es">ES</option>
+		<option value="en">EN</option>
+	</select>
+	<button
+		class="btn btn-ghost btn-icon"
+		title={t('Cambiar tema')}
+		aria-label={t('Cambiar tema')}
+		onclick={() => theme.toggle()}
+	>
+		{#if theme.current === 'dark'}<Sun size={17} />{:else}<Moon size={17} />{/if}
+	</button>
+</header>
+
+<style>
+	header {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: var(--topbar-height);
+		flex-shrink: 0;
+		padding: 0 var(--space-6);
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-dim);
+	}
+
+	.tenant {
+		width: auto;
+		max-width: 260px;
+		margin-right: auto;
+		font-weight: 600;
+	}
+
+	.language {
+		width: auto;
+	}
+
+	.menu {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
+		header {
+			padding: 0 var(--space-3);
+		}
+
+		.menu {
+			display: inline-flex;
+		}
+
+		.tenant {
+			max-width: 45vw;
+		}
+	}
+</style>
