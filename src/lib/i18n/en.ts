@@ -87,5 +87,41 @@ export const en: Record<string, string> = {
 	'Ver personas': 'View people',
 	'Ver reportes': 'View reports',
 	'¿Eliminar {name}? Nadie podrá entrar a sus proyectos ni tareas.':
-		'Delete {name}? Nobody will be able to open its projects or tasks.'
+		'Delete {name}? Nobody will be able to open its projects or tasks.',
+	Activo: 'Active',
+	'En pausa': 'On hold',
+	Completado: 'Completed',
+	'Editar proyecto': 'Edit project',
+	'Crear proyecto': 'Create project',
+	Clave: 'Key',
+	'Numera sus tareas: {example}.': 'Numbers its tasks: {example}.',
+	Estado: 'Status',
+	Equipo: 'Team',
+	'Agregar al equipo': 'Add to team',
+	'Quitar a {name}': 'Remove {name}',
+	'Los administradores y encargados ven el proyecto sin estar en el equipo.':
+		'Administrators and managers see the project without being on the team.',
+	'Editar hito': 'Edit milestone',
+	'Crear hito': 'Create milestone',
+	Descripción: 'Description',
+	Empieza: 'Starts',
+	Vence: 'Due',
+	'¿Eliminar el hito {name}? Sus tareas se conservan.':
+		'Delete milestone {name}? Its tasks are kept.',
+	Hitos: 'Milestones',
+	Cerrado: 'Closed',
+	'Vence el {date}': 'Due {date}',
+	Avance: 'Progress',
+	'{done} de {total} tareas': '{done} of {total} tasks',
+	Reabrir: 'Reopen',
+	'Un hito agrupa tareas que deben terminar juntas.':
+		'A milestone groups tasks that must finish together.',
+	Proyectos: 'Projects',
+	Proyecto: 'Project',
+	'Todos los estados': 'All statuses',
+	'No hay proyectos en ese estado.': 'There are no projects with that status.',
+	'Todavía no hay proyectos que puedas ver.': 'There are no projects you can see yet.',
+	'¿Eliminar {name}? Sus tareas dejarán de verse.':
+		'Delete {name}? Its tasks will no longer be visible.',
+	Trabajo: 'Work'
 };
