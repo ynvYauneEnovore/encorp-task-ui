@@ -20,8 +20,9 @@
 	let { data }: PageProps = $props();
 
 	let creating = $state(false);
-	/** Lo que se escribe; vuelve al filtro aplicado cuando cambia la dirección. */
-	let query = $derived(data.filters.q ?? '');
+	const applied = $derived(data.filters.q ?? '');
+	/** Lo que se escribe; vuelve al filtro aplicado solo cuando este cambia. */
+	let query = $derived(applied);
 	const moving = new Action();
 
 	const link = (changes: Partial<Record<FilterName, string>>) =>
