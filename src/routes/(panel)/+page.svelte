@@ -19,7 +19,17 @@
 
 	{#if !session.membership}
 		{#if session.me?.platform_admin}
-			<NewTenant />
+			<section class="card first">
+				<header class="card-header">
+					<div>
+						<h2 class="card-title">{t('Crea tu primera organización')}</h2>
+						<p class="card-subtitle">
+							{t('Las tareas y los proyectos se guardan dentro de una organización.')}
+						</p>
+					</div>
+				</header>
+				<div class="card-body"><NewTenant /></div>
+			</section>
 		{:else}
 			<Notice
 				title={t('Aún no perteneces a ninguna organización.')}
@@ -68,6 +78,10 @@
 		font-size: 1.375rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
+	}
+
+	.first {
+		max-width: 520px;
 	}
 
 	dl {
