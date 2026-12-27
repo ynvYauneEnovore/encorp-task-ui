@@ -6395,6 +6395,8 @@ export interface operations {
 				page?: number;
 				/** @description Elementos por página (máximo 100). */
 				limit?: number;
+				/** @description Solo ese comentario: así lo abren los enlaces de los avisos. */
+				id?: components['schemas']['Id'];
 				status?: components['schemas']['CommentStatus'];
 				post_id?: components['schemas']['Id'];
 			};
@@ -6499,6 +6501,8 @@ export interface operations {
 				page?: number;
 				/** @description Elementos por página (máximo 100). */
 				limit?: number;
+				/** @description Solo ese mensaje: así lo abren los enlaces de los avisos. */
+				id?: components['schemas']['Id'];
 				status?: components['schemas']['MessageStatus'];
 				/** @description Busca en los datos de contacto y el texto. */
 				q?: string;
