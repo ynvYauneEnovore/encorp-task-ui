@@ -1,0 +1,8 @@
+{
+	"api": "http://localhost:3000",
+	"keycloak": {
+		"url": "http://localhost:8080",
+		"realm": "worker",
+		"clientId": "worker"
+	}
+}
