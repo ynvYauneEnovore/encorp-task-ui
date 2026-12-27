@@ -22,7 +22,7 @@ spec:
       containers:
         - name: panel
           # El flujo «Imagen Docker» cambia esta línea con cada publicación.
-          image: ghcr.io/ynvyauneenovore/encorp-task-ui:sha-97ddb7a3e75a91aa8e274308d4f0fb40912c7002
+          image: ghcr.io/ynvyauneenovore/encorp-task-ui:sha-66272e6a389873af64c703e41b2203148d03cb48
           ports:
             - name: http
               containerPort: 8080
