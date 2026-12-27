@@ -6,6 +6,7 @@ import {
 	House,
 	ListTodo,
 	ScrollText,
+	Sparkles,
 	Users
 } from '@lucide/svelte';
 import { t } from './i18n/index.svelte';
@@ -21,7 +22,8 @@ export interface NavItem {
 		| '/(panel)/reports'
 		| '/(panel)/members'
 		| '/(panel)/organization'
-		| '/(panel)/audit';
+		| '/(panel)/audit'
+		| '/(panel)/ai';
 	label: string;
 	icon: typeof House;
 	/** Sin él, la entrada no se muestra. La API decide de todos modos. */
@@ -86,6 +88,12 @@ const groups = (): NavGroup[] => [
 				route: '/(panel)/audit',
 				label: t('Auditoría'),
 				icon: ScrollText,
+				permission: 'audit:read'
+			},
+			{
+				route: '/(panel)/ai',
+				label: t('Uso de IA'),
+				icon: Sparkles,
 				permission: 'audit:read'
 			}
 		]

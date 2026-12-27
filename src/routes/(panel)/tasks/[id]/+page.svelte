@@ -7,6 +7,7 @@
 	import { session } from '#lib/session.svelte.ts';
 	import Subtasks from '#lib/ui/Subtasks.svelte';
 	import TaskComments from '#lib/ui/TaskComments.svelte';
+	import TaskCommits from '#lib/ui/TaskCommits.svelte';
 	import TaskDependencies from '#lib/ui/TaskDependencies.svelte';
 	import TaskFields from '#lib/ui/TaskFields.svelte';
 	import TaskFiles from '#lib/ui/TaskFiles.svelte';
@@ -69,6 +70,7 @@
 				{#if !task.parent_task_id}<Subtasks {task} subtasks={data.subtasks} />{/if}
 				<TaskDependencies taskId={task.id} dependencies={data.dependencies} {editable} />
 				<TaskFiles taskId={task.id} files={data.files} {editable} />
+				<TaskCommits commits={data.commits} />
 				<hr />
 				<TaskComments taskId={task.id} comments={data.comments} people={data.people} />
 				<hr />
