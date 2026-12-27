@@ -43,7 +43,13 @@ export type Api = ReturnType<typeof createClient<paths>>;
 
 export let api: Api;
 
+let base = '';
+
+/** Dirección completa de una foto. La API guarda las suyas sin el servidor. */
+export const media = (path: string) => (path.startsWith('/') ? `${base}/v1${path}` : path);
+
 export function connect(baseUrl: string, access: Credentials, fetcher?: typeof fetch) {
+	base = baseUrl;
 	credentials = access;
 	api = createClient<paths>({ baseUrl, fetch: fetcher });
 	api.use(authenticate);
