@@ -6,14 +6,26 @@ export const load: PageLoad = async ({ parent, params }) => {
 	const path = { id: params.id };
 	const options = { params: { path, query: { limit: 100 } } };
 	await parent();
-	const [{ data: task }, comments, history] = await Promise.all([
-		body(api.GET('/v1/tasks/{id}', { params: { path } })),
-		body(api.GET('/v1/tasks/{id}/comments', options)),
-		body(api.GET('/v1/tasks/{id}/history', options))
-	]);
+	const [{ data: task }, comments, history, subtasks, dependencies, files, time] =
+		await Promise.all([
+			body(api.GET('/v1/tasks/{id}', { params: { path } })),
+			body(api.GET('/v1/tasks/{id}/comments', options)),
+			body(api.GET('/v1/tasks/{id}/history', options)),
+			body(api.GET('/v1/tasks', { params: { query: { parent_task_id: params.id, limit: 100 } } })),
+			body(api.GET('/v1/tasks/{id}/dependencies', { params: { path } })),
+			body(api.GET('/v1/tasks/{id}/attachments', { params: { path } })),
+			body(api.GET('/v1/tasks/{id}/work-sessions', { params: { path } }))
+		]);
 
 	// A quien solo tiene asignada la tarea, el proyecto le responde 404.
 	const project = { params: { path: { id: task.project_id } } };
+	// La tarea superior puede no ser visible para quien solo tiene asignada la subtarea.
+	const parentTask = task.parent_task_id
+		? await body(api.GET('/v1/tasks/{id}', { params: { path: { id: task.parent_task_id } } })).then(
+				({ data }) => data,
+				() => null
+			)
+		: null;
 	const [milestones, people] = session.can('task:update')
 		? await Promise.all([
 				body(api.GET('/v1/projects/{id}/milestones', project)).then(
@@ -23,7 +35,19 @@ export const load: PageLoad = async ({ parent, params }) => {
 				readPeople(task.project_id)
 			])
 		: [[], []];
-	return { task, comments: comments.data, history: history.data, milestones, people };
+	return {
+		task,
+		parentTask,
+		comments: comments.data,
+		history: history.data,
+		// La API las entrega de la más nueva a la más vieja; aquí importa el orden en que se crearon.
+		subtasks: { ...subtasks, data: subtasks.data.reverse() },
+		dependencies: dependencies.data,
+		files: files.data,
+		time: time.data,
+		milestones,
+		people
+	};
 };
 
 /** Toda la organización si se puede leer; si no, el equipo del proyecto. */
