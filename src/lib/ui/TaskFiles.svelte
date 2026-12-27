@@ -7,6 +7,7 @@
 	import { fileSize } from '#lib/format.ts';
 	import { moment, t } from '#lib/i18n/index.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { upload } from '#lib/upload.ts';
 
 	type Attachment = Schemas['Attachment'];
 
@@ -22,7 +23,7 @@
 		session.membership?.role === 'ADMIN' ||
 		file.uploader_membership_id === session.membership?.membership_id;
 
-	const upload = (chosen: File[]) =>
+	const send = (chosen: File[]) =>
 		action.run(async () => {
 			const large = chosen.find(({ size }) => size > MAX_BYTES);
 			if (large) throw new Error(t('{name} pesa más de 10 MB.', { name: large.name }));
@@ -31,12 +32,7 @@
 					await body(
 						api.POST('/v1/tasks/{id}/attachments', {
 							params: { path: { id: taskId } },
-							body: { file: file.name },
-							bodySerializer: () => {
-								const form = new FormData();
-								form.append('file', file);
-								return form;
-							}
+							...upload(file)
 						})
 					);
 				}
@@ -105,7 +101,7 @@
 						const chosen = [...(currentTarget.files ?? [])];
 						// Vaciarlo permite elegir el mismo archivo otra vez.
 						currentTarget.value = '';
-						if (chosen.length > 0) void upload(chosen);
+						if (chosen.length > 0) void send(chosen);
 					}}
 				/>
 			</label>

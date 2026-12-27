@@ -4,6 +4,7 @@
 	import { Bell, Menu, Moon, Sun } from '@lucide/svelte';
 	import { inbox } from '#lib/inbox.svelte.ts';
 	import { language, t, type Locale } from '#lib/i18n/index.svelte.ts';
+	import { preferences } from '#lib/preferences.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
 	import RunningTimer from './RunningTimer.svelte';
@@ -11,6 +12,18 @@
 	let { onmenu }: { onmenu: () => void } = $props();
 
 	const memberships = $derived(session.me?.memberships ?? []);
+
+	// Se ve al instante; si no se pudo guardar, queda solo en este equipo.
+	function chooseLanguage(locale: Locale) {
+		language.choose(locale);
+		void preferences.save({ locale }).catch(() => {});
+	}
+
+	function toggleTheme() {
+		const next = theme.current === 'dark' ? 'light' : 'dark';
+		theme.choose(next);
+		void preferences.save({ theme: next }).catch(() => {});
+	}
 
 	async function changeTenant(tenantId: string) {
 		session.choose(tenantId);
@@ -56,7 +69,7 @@
 		class="select language"
 		aria-label={t('Idioma')}
 		value={language.locale}
-		onchange={({ currentTarget }) => language.choose(currentTarget.value as Locale)}
+		onchange={({ currentTarget }) => chooseLanguage(currentTarget.value as Locale)}
 	>
 		<option value="es">ES</option>
 		<option value="en">EN</option>
@@ -65,7 +78,7 @@
 		class="btn btn-ghost btn-icon"
 		title={t('Cambiar tema')}
 		aria-label={t('Cambiar tema')}
-		onclick={() => theme.toggle()}
+		onclick={toggleTheme}
 	>
 		{#if theme.current === 'dark'}<Sun size={17} />{:else}<Moon size={17} />{/if}
 	</button>

@@ -19,9 +19,15 @@ class ThemeStore {
 		document.documentElement.dataset.theme = theme;
 	}
 
-	toggle() {
-		this.#paint(this.current === 'dark' ? 'light' : 'dark');
-		remember(KEY, this.current);
+	/** `system` sigue el tema del equipo, también cuando cambia. */
+	choose(theme: Theme | 'system') {
+		if (theme === 'system') {
+			remember(KEY, null);
+			this.#paint(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+		} else {
+			this.#paint(theme);
+			remember(KEY, theme);
+		}
 	}
 }
 

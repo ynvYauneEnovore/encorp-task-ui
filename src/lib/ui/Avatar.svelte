@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { media } from '#lib/api/client.ts';
+
 	let {
 		name,
 		src = null,
@@ -22,7 +24,7 @@
 	style:font-size="{size * 0.36}px"
 >
 	{#if src}
-		<img {src} alt="" loading="lazy" />
+		<img src={media(src)} alt="" loading="lazy" />
 	{:else}
 		{initials}
 	{/if}
