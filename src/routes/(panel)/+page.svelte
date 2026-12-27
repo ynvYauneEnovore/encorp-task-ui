@@ -6,6 +6,7 @@
 	import DueDate from '#lib/ui/DueDate.svelte';
 	import NewTenant from '#lib/ui/NewTenant.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
+	import WebsiteSummary from '#lib/ui/WebsiteSummary.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -73,6 +74,7 @@
 			{/each}
 		</section>
 	{/if}
+	{#if data.website}<WebsiteSummary summary={data.website} />{/if}
 </div>
 
 <style>

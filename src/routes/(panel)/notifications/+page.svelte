@@ -5,7 +5,7 @@
 	import { api, body } from '#lib/api/client.ts';
 	import { moment, t } from '#lib/i18n/index.svelte.ts';
 	import { inbox } from '#lib/inbox.svelte.ts';
-	import { excerpt, headline, type Notice as Item } from '#lib/notices.ts';
+	import { destination, excerpt, headline, type Notice as Item } from '#lib/notices.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import Notice from '#lib/ui/Notice.svelte';
 	import PageHeader from '#lib/ui/PageHeader.svelte';
@@ -36,9 +36,11 @@
 					api.PUT('/v1/me/notifications/{id}/read', { params: { path: { id: notice.id } } })
 				);
 			}
-			if (!notice.task_id) return invalidateAll();
+			const page = destination(notice);
+			if (!page) return invalidateAll();
 			if (notice.tenant_id) session.choose(notice.tenant_id);
-			await goto(resolve('/(panel)/tasks/[id]', { id: notice.task_id }));
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- ya viene resuelta
+			await goto(page);
 		});
 
 	const readAll = () =>
