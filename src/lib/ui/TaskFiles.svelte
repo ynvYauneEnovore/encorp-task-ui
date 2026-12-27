@@ -3,6 +3,7 @@
 	import { Paperclip } from '@lucide/svelte';
 	import { Action } from '#lib/action.svelte.ts';
 	import { api, body, type Schemas } from '#lib/api/client.ts';
+	import { download } from '#lib/download.ts';
 	import { fileSize } from '#lib/format.ts';
 	import { moment, t } from '#lib/i18n/index.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -45,18 +46,13 @@
 			}
 		});
 
-	/** La descarga necesita el token, así que un enlace directo no sirve. */
-	const download = ({ id, file_name }: Attachment) =>
+	const save = ({ id, file_name }: Attachment) =>
 		action.run(async () => {
 			const params = { path: { id: taskId, attachment_id: id } };
 			const content = await body(
 				api.GET('/v1/tasks/{id}/attachments/{attachment_id}', { params, parseAs: 'blob' })
 			);
-			const link = document.createElement('a');
-			link.href = URL.createObjectURL(content);
-			link.download = file_name;
-			link.click();
-			setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+			download(content, file_name);
 		});
 
 	function remove({ id, file_name }: Attachment) {
@@ -78,7 +74,7 @@
 		<ul>
 			{#each files as file (file.id)}
 				<li>
-					<button class="name" disabled={action.running} onclick={() => download(file)}>
+					<button class="name" disabled={action.running} onclick={() => save(file)}>
 						{file.file_name}
 					</button>
 					<span class="text-muted">
