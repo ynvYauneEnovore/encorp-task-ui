@@ -1,5 +1,5 @@
 # Se aplica una sola vez en el clúster; desde entonces Argo CD sigue la carpeta k8s de main.
-# El repositorio es privado: Argo CD necesita una credencial para leerlo.
+# El repositorio es público: Argo CD lo lee sin credenciales.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
