@@ -1,7 +1,7 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { api, body } from './api/client';
-import { headline } from './notices';
+import { destination, headline } from './notices';
 import { preferences } from './preferences.svelte';
 import { session } from './session.svelte';
 import { play } from './sounds';
@@ -20,7 +20,7 @@ export async function alertAbout(type: string) {
 	);
 	if (data.length === 0) return;
 	const [notice] = data;
-	const { task_id, tenant_id } = notice;
+	const { tenant_id } = notice;
 	const popup = new Notification(headline(notice), {
 		body: notice.task_title ?? '',
 		icon: '/favicon.svg',
@@ -30,9 +30,8 @@ export async function alertAbout(type: string) {
 		window.focus();
 		popup.close();
 		if (tenant_id) session.choose(tenant_id);
-		void goto(
-			task_id ? resolve('/(panel)/tasks/[id]', { id: task_id }) : resolve('/(panel)/notifications')
-		);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- ya viene resuelta
+		void goto(destination(notice) ?? resolve('/(panel)/notifications'));
 	};
 }
 
