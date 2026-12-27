@@ -8,7 +8,7 @@ export const load: PageLoad = async ({ depends, parent, params }) => {
 	const path = { id: params.id };
 	const options = { params: { path, query: { limit: 100 } } };
 	await parent();
-	const [{ data: task }, comments, history, subtasks, dependencies, files, time] =
+	const [{ data: task }, comments, history, subtasks, dependencies, files, time, commits] =
 		await Promise.all([
 			body(api.GET('/v1/tasks/{id}', { params: { path } })),
 			body(api.GET('/v1/tasks/{id}/comments', options)),
@@ -16,7 +16,8 @@ export const load: PageLoad = async ({ depends, parent, params }) => {
 			body(api.GET('/v1/tasks', { params: { query: { parent_task_id: params.id, limit: 100 } } })),
 			body(api.GET('/v1/tasks/{id}/dependencies', { params: { path } })),
 			body(api.GET('/v1/tasks/{id}/attachments', { params: { path } })),
-			body(api.GET('/v1/tasks/{id}/work-sessions', { params: { path } }))
+			body(api.GET('/v1/tasks/{id}/work-sessions', { params: { path } })),
+			body(api.GET('/v1/tasks/{id}/commits', { params: { path } }))
 		]);
 
 	// A quien solo tiene asignada la tarea, el proyecto le responde 404.
@@ -47,6 +48,7 @@ export const load: PageLoad = async ({ depends, parent, params }) => {
 		dependencies: dependencies.data,
 		files: files.data,
 		time: time.data,
+		commits: commits.data,
 		milestones,
 		people
 	};
