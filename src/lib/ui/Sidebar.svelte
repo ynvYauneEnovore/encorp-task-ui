@@ -10,7 +10,9 @@
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	const groups = $derived(visibleGroups((permission) => session.can(permission)));
+	const groups = $derived(
+		visibleGroups((permission) => session.can(permission), session.me?.platform_admin ?? false)
+	);
 	const staff = $derived(session.me?.staff);
 </script>
 
