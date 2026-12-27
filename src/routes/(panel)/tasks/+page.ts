@@ -1,4 +1,5 @@
 import { api, body } from '#lib/api/client.ts';
+import { TASKS } from '#lib/live.svelte.ts';
 import { pageOf } from '#lib/paging.ts';
 import { session } from '#lib/session.svelte.ts';
 import { readFilters } from '#lib/task-filters.ts';
@@ -7,7 +8,8 @@ import type { PageLoad } from './$types';
 
 const PER_COLUMN = 50;
 
-export const load: PageLoad = async ({ parent, url }) => {
+export const load: PageLoad = async ({ depends, parent, url }) => {
+	depends(TASKS);
 	const filters = readFilters(url.searchParams);
 	const status = url.searchParams.get('status') as TaskStatus | null;
 	const asList = url.searchParams.get('view') === 'list';
