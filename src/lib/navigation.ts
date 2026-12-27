@@ -1,4 +1,13 @@
-import { Building2, FolderKanban, House, ListTodo, Users } from '@lucide/svelte';
+import {
+	Activity,
+	Building2,
+	ChartColumn,
+	FolderKanban,
+	House,
+	ListTodo,
+	ScrollText,
+	Users
+} from '@lucide/svelte';
 import { t } from './i18n/index.svelte';
 import type { Permission } from './session.svelte';
 
@@ -8,8 +17,11 @@ export interface NavItem {
 		| '/(panel)'
 		| '/(panel)/projects'
 		| '/(panel)/tasks'
+		| '/(panel)/activity'
+		| '/(panel)/reports'
 		| '/(panel)/members'
-		| '/(panel)/organization';
+		| '/(panel)/organization'
+		| '/(panel)/audit';
 	label: string;
 	icon: typeof House;
 	/** Sin él, la entrada no se muestra. La API decide de todos modos. */
@@ -39,6 +51,18 @@ const groups = (): NavGroup[] => [
 				label: t('Tareas'),
 				icon: ListTodo,
 				permission: 'task:read'
+			},
+			{
+				route: '/(panel)/activity',
+				label: t('Actividad'),
+				icon: Activity,
+				permission: 'project:read'
+			},
+			{
+				route: '/(panel)/reports',
+				label: t('Reportes'),
+				icon: ChartColumn,
+				permission: 'report:read'
 			}
 		]
 	},
@@ -57,6 +81,12 @@ const groups = (): NavGroup[] => [
 				icon: Building2,
 				permission: 'tenant:update',
 				platform: true
+			},
+			{
+				route: '/(panel)/audit',
+				label: t('Auditoría'),
+				icon: ScrollText,
+				permission: 'audit:read'
 			}
 		]
 	}
