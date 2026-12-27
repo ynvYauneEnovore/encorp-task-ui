@@ -1,0 +1,20 @@
+# Se aplica una sola vez en el clúster; desde entonces Argo CD sigue la carpeta k8s de main.
+# El repositorio es privado: Argo CD necesita una credencial para leerlo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: encorp-task-ui
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ynvYauneEnovore/encorp-task-ui.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ynvbo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

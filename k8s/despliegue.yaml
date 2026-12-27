@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: encorp-task-ui
+  namespace: ynvbo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: encorp-task-ui
+  template:
+    metadata:
+      labels:
+        app: encorp-task-ui
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: github-registry-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+      containers:
+        - name: panel
+          # El flujo «Imagen Docker» cambia esta línea con cada publicación.
+          image: ghcr.io/ynvyauneenovore/encorp-task-ui:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          # API_URL, KEYCLOAK_URL, KEYCLOAK_REALM y KEYCLOAK_CLIENT_ID. Sin él, no arranca.
+          envFrom:
+            - configMapRef:
+                name: encorp-task-ui-env
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: encorp-task-ui
+  namespace: ynvbo
+spec:
+  selector:
+    app: encorp-task-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

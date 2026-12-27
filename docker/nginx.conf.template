@@ -1,0 +1,39 @@
+server {
+	listen 8080;
+	root /usr/share/nginx/html;
+	server_tokens off;
+
+	gzip on;
+	gzip_vary on;
+	gzip_types text/css application/javascript application/json image/svg+xml;
+
+	# `always` también cubre los errores. Un bloque con su propio `add_header` no hereda estos.
+	add_header X-Content-Type-Options nosniff always;
+	add_header Referrer-Policy strict-origin-when-cross-origin always;
+	add_header Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" always;
+
+	# Dónde están la API y Keycloak: sale de las variables del contenedor.
+	location = /config.json {
+		default_type application/json;
+		expires -1;
+		return 200 '{"api":"${API_URL}","keycloak":{"url":"${KEYCLOAK_URL}","realm":"${KEYCLOAK_REALM}","clientId":"${KEYCLOAK_CLIENT_ID}"}}';
+	}
+
+	# El nombre cambia con el contenido: se guardan un año y, si faltan, es un error y no el panel.
+	location /_app/immutable/ {
+		expires 1y;
+		try_files $uri =404;
+	}
+
+	location = /health {
+		access_log off;
+		default_type text/plain;
+		return 200 'ok';
+	}
+
+	# El resto son páginas del panel, que siempre se revisan por si hay una versión nueva.
+	location / {
+		expires -1;
+		try_files $uri /index.html;
+	}
+}
