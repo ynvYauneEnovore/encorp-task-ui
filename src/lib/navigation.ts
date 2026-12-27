@@ -1,14 +1,16 @@
-import { House } from '@lucide/svelte';
+import { Building2, House, Users } from '@lucide/svelte';
 import { t } from './i18n/index.svelte';
 import type { Permission } from './session.svelte';
 
 export interface NavItem {
 	/** Ruta de SvelteKit; `resolve` la convierte en dirección. */
-	route: '/(panel)';
+	route: '/(panel)' | '/(panel)/members' | '/(panel)/organization';
 	label: string;
 	icon: typeof House;
 	/** Sin él, la entrada no se muestra. La API decide de todos modos. */
 	permission?: Permission;
+	/** También la ve quien administra la plataforma, aunque no sea miembro. */
+	platform?: true;
 }
 
 export interface NavGroup {
@@ -17,14 +19,37 @@ export interface NavGroup {
 }
 
 const groups = (): NavGroup[] => [
-	{ label: t('General'), items: [{ route: '/(panel)', label: t('Inicio'), icon: House }] }
+	{ label: t('General'), items: [{ route: '/(panel)', label: t('Inicio'), icon: House }] },
+	{
+		label: t('Administración'),
+		items: [
+			{
+				route: '/(panel)/members',
+				label: t('Personas'),
+				icon: Users,
+				permission: 'membership:read'
+			},
+			{
+				route: '/(panel)/organization',
+				label: t('Organización'),
+				icon: Building2,
+				permission: 'tenant:update',
+				platform: true
+			}
+		]
+	}
 ];
 
-export function visibleGroups(can: (permission: Permission) => boolean): NavGroup[] {
+export function visibleGroups(
+	can: (permission: Permission) => boolean,
+	platformAdmin: boolean
+): NavGroup[] {
 	return groups()
 		.map((group) => ({
 			...group,
-			items: group.items.filter(({ permission }) => !permission || can(permission))
+			items: group.items.filter(
+				({ permission, platform }) => !permission || can(permission) || (platform && platformAdmin)
+			)
 		}))
 		.filter(({ items }) => items.length > 0);
 }
