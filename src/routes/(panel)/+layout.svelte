@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LiveUpdates from '#lib/ui/LiveUpdates.svelte';
 	import Sidebar from '#lib/ui/Sidebar.svelte';
 	import Topbar from '#lib/ui/Topbar.svelte';
 	import type { LayoutProps } from './$types';
@@ -7,6 +8,7 @@
 	let menuOpen = $state(false);
 </script>
 
+<LiveUpdates />
 <div class="shell">
 	<Sidebar bind:open={menuOpen} />
 	<div class="workspace">

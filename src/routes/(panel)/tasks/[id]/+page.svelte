@@ -11,6 +11,7 @@
 	import TaskFields from '#lib/ui/TaskFields.svelte';
 	import TaskFiles from '#lib/ui/TaskFiles.svelte';
 	import TaskHistory from '#lib/ui/TaskHistory.svelte';
+	import TaskPresence from '#lib/ui/TaskPresence.svelte';
 	import TaskText from '#lib/ui/TaskText.svelte';
 	import TaskTime from '#lib/ui/TaskTime.svelte';
 	import type { PageProps } from './$types';
@@ -52,6 +53,7 @@
 			</a>
 		{/if}
 		<span class="mono text-muted">{task.reference}</span>
+		<TaskPresence taskId={task.id} />
 		{#if session.can('task:delete')}
 			<button class="btn btn-ghost btn-sm" disabled={action.running} onclick={remove}>
 				{t('Eliminar')}
@@ -68,7 +70,7 @@
 				<TaskDependencies taskId={task.id} dependencies={data.dependencies} {editable} />
 				<TaskFiles taskId={task.id} files={data.files} {editable} />
 				<hr />
-				<TaskComments taskId={task.id} comments={data.comments} />
+				<TaskComments taskId={task.id} comments={data.comments} people={data.people} />
 				<hr />
 				<TaskHistory events={data.history} />
 			{/key}
@@ -98,10 +100,6 @@
 
 	header a:hover {
 		text-decoration: underline;
-	}
-
-	header button {
-		margin-left: auto;
 	}
 
 	.columns {

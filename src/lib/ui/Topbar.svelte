@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Menu, Moon, Sun } from '@lucide/svelte';
+	import { Bell, Menu, Moon, Sun } from '@lucide/svelte';
+	import { inbox } from '#lib/inbox.svelte.ts';
 	import { language, t, type Locale } from '#lib/i18n/index.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
-
 	import RunningTimer from './RunningTimer.svelte';
 
 	let { onmenu }: { onmenu: () => void } = $props();
@@ -41,6 +41,17 @@
 	{/if}
 
 	<RunningTimer />
+	<a
+		class="btn btn-ghost btn-icon bell"
+		href={resolve('/(panel)/notifications')}
+		title={t('Avisos')}
+		aria-label={inbox.unseen > 0
+			? t('Avisos: {count} nuevos', { count: inbox.unseen })
+			: t('Avisos')}
+	>
+		<Bell size={17} />
+		{#if inbox.unseen > 0}<span>{inbox.unseen > 99 ? '99+' : inbox.unseen}</span>{/if}
+	</a>
 	<select
 		class="select language"
 		aria-label={t('Idioma')}
@@ -81,6 +92,25 @@
 
 	.language {
 		width: auto;
+	}
+
+	.bell {
+		position: relative;
+	}
+
+	.bell span {
+		position: absolute;
+		top: 0;
+		right: 0;
+		min-width: 16px;
+		padding: 0 4px;
+		border-radius: var(--radius-full);
+		background: var(--accent);
+		color: var(--accent-text);
+		font-size: 0.625rem;
+		font-weight: 600;
+		line-height: 16px;
+		text-align: center;
 	}
 
 	.menu {

@@ -2468,6 +2468,7 @@ export interface components {
 			/** @example WEB-12 */
 			task_ref?: string | null;
 			task_title?: string | null;
+			tenant_id?: components['schemas']['Id'] | null;
 			type: components['schemas']['Kind'];
 		};
 		Order: {
@@ -2619,6 +2620,7 @@ export interface components {
 				/** @example WEB-12 */
 				task_ref?: string | null;
 				task_title?: string | null;
+				tenant_id?: components['schemas']['Id'] | null;
 				type: components['schemas']['Kind'];
 			}[];
 			meta: components['schemas']['PageMeta'];
