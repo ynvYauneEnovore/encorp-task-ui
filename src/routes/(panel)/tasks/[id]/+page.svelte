@@ -5,10 +5,14 @@
 	import { api, body, type Schemas } from '#lib/api/client.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import Subtasks from '#lib/ui/Subtasks.svelte';
 	import TaskComments from '#lib/ui/TaskComments.svelte';
+	import TaskDependencies from '#lib/ui/TaskDependencies.svelte';
 	import TaskFields from '#lib/ui/TaskFields.svelte';
+	import TaskFiles from '#lib/ui/TaskFiles.svelte';
 	import TaskHistory from '#lib/ui/TaskHistory.svelte';
 	import TaskText from '#lib/ui/TaskText.svelte';
+	import TaskTime from '#lib/ui/TaskTime.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -41,6 +45,12 @@
 <div class="page">
 	<header>
 		<a href={resolve(`/(panel)/tasks?project_id=${task.project_id}`)}>{task.project_name}</a>
+		{#if data.parentTask}
+			<a href={resolve('/(panel)/tasks/[id]', { id: data.parentTask.id })}>
+				{data.parentTask.reference}
+				{data.parentTask.title}
+			</a>
+		{/if}
 		<span class="mono text-muted">{task.reference}</span>
 		{#if session.can('task:delete')}
 			<button class="btn btn-ghost btn-sm" disabled={action.running} onclick={remove}>
@@ -54,25 +64,32 @@
 		<div class="card card-body content">
 			{#key task.id}
 				<TaskText {task} {editable} {save} />
+				{#if !task.parent_task_id}<Subtasks {task} subtasks={data.subtasks} />{/if}
+				<TaskDependencies taskId={task.id} dependencies={data.dependencies} {editable} />
+				<TaskFiles taskId={task.id} files={data.files} {editable} />
 				<hr />
 				<TaskComments taskId={task.id} comments={data.comments} />
 				<hr />
 				<TaskHistory events={data.history} />
 			{/key}
 		</div>
-		<TaskFields
-			{task}
-			people={data.people}
-			milestones={data.milestones}
-			disabled={!editable || action.running}
-			onchange={change}
-		/>
+		<div class="side">
+			<TaskFields
+				{task}
+				people={data.people}
+				milestones={data.milestones}
+				disabled={!editable || action.running}
+				onchange={change}
+			/>
+			<TaskTime taskId={task.id} time={data.time} {editable} />
+		</div>
 	</div>
 </div>
 
 <style>
 	header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-3);
 		font-size: 0.8125rem;
@@ -91,6 +108,12 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 280px;
 		align-items: start;
+		gap: var(--space-5);
+	}
+
+	.side {
+		display: flex;
+		flex-direction: column;
 		gap: var(--space-5);
 	}
 
