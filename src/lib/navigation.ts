@@ -5,7 +5,10 @@ import {
 	FolderKanban,
 	House,
 	ListTodo,
+	Mail,
+	MessageSquare,
 	Newspaper,
+	Quote,
 	ScrollText,
 	Sparkles,
 	Users
@@ -22,6 +25,9 @@ export interface NavItem {
 		| '/(panel)/activity'
 		| '/(panel)/reports'
 		| '/(panel)/web/posts'
+		| '/(panel)/web/messages'
+		| '/(panel)/web/comments'
+		| '/(panel)/web/testimonials'
 		| '/(panel)/members'
 		| '/(panel)/organization'
 		| '/(panel)/audit'
@@ -77,6 +83,24 @@ const groups = (): NavGroup[] => [
 				route: '/(panel)/web/posts',
 				label: t('Artículos'),
 				icon: Newspaper,
+				permission: 'web:read'
+			},
+			{
+				route: '/(panel)/web/messages',
+				label: t('Mensajes'),
+				icon: Mail,
+				permission: 'web:read'
+			},
+			{
+				route: '/(panel)/web/comments',
+				label: t('Comentarios'),
+				icon: MessageSquare,
+				permission: 'web:moderate'
+			},
+			{
+				route: '/(panel)/web/testimonials',
+				label: t('Testimonios'),
+				icon: Quote,
 				permission: 'web:read'
 			}
 		]
