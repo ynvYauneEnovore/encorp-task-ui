@@ -44,11 +44,13 @@
 
 	{#if staff}
 		<div class="person">
-			<Avatar name={staff.full_name} src={staff.avatar_url} />
-			<div class="who">
-				<span class="truncate">{staff.full_name}</span>
-				<small class="truncate">{staff.email}</small>
-			</div>
+			<a href={resolve('/(panel)/profile')} title={t('Mi perfil')} onclick={() => (open = false)}>
+				<Avatar name={staff.full_name} src={staff.avatar_url} />
+				<span class="who">
+					<span class="truncate">{staff.full_name}</span>
+					<small class="truncate">{staff.email}</small>
+				</span>
+			</a>
 			<button
 				class="btn btn-ghost btn-icon"
 				title={t('Cerrar sesión')}
@@ -124,6 +126,14 @@
 		gap: var(--space-3);
 		padding: var(--space-3) var(--space-4);
 		border-top: 1px solid var(--border-dim);
+	}
+
+	.person a {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--space-3);
+		min-width: 0;
 	}
 
 	.who {
