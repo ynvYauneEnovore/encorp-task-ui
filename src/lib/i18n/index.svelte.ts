@@ -32,3 +32,12 @@ export function day(date: string): string {
 		{ day: 'numeric', month: 'short', year: 'numeric' }
 	);
 }
+
+/** Fecha y hora de algo que pasó, en la zona de quien mira. */
+export function moment(date: string): string {
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
+	return new Date(date).toLocaleString(language.locale === 'en' ? 'en-US' : 'es-BO', {
+		dateStyle: 'medium',
+		timeStyle: 'short'
+	});
+}
