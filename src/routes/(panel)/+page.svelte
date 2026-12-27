@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { day, t } from '#lib/i18n/index.svelte.ts';
+	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { priorities, statuses } from '#lib/tasks.ts';
+	import DueDate from '#lib/ui/DueDate.svelte';
 	import NewTenant from '#lib/ui/NewTenant.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import type { PageProps } from './$types';
@@ -59,12 +61,12 @@
 			{#each data.tasks as task (task.id)}
 				<article>
 					<span class="mono text-muted">{task.reference}</span>
-					<span class="title">{task.title}</span>
+					<a class="title" href={resolve('/(panel)/tasks/[id]', { id: task.id })}>{task.title}</a>
 					<span class="badge {statuses[task.status].tone}">{statuses[task.status].label}</span>
 					<span class="badge {priorities[task.priority].tone}">
 						{priorities[task.priority].label}
 					</span>
-					<span class="date">{task.due_date ? day(task.due_date) : t('Sin fecha')}</span>
+					<DueDate {task} />
 				</article>
 			{:else}
 				<Notice text={t('No tienes tareas asignadas.')} />
@@ -124,14 +126,13 @@
 		border-top: 1px solid var(--border-dim);
 	}
 
+	.title:hover {
+		text-decoration: underline;
+	}
+
 	.title {
 		flex: 1 1 200px;
 		min-width: 0;
 		font-weight: 500;
-	}
-
-	.date {
-		font-size: 0.75rem;
-		color: var(--text-muted);
 	}
 </style>
