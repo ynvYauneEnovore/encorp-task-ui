@@ -1,15 +1,69 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { onDestroy, tick } from 'svelte';
 	import { Action } from '#lib/action.svelte.ts';
 	import { api, body, type Schemas } from '#lib/api/client.ts';
 	import { moment, t } from '#lib/i18n/index.svelte.ts';
+	import { live } from '#lib/live.svelte.ts';
+	import { insertMention, mentionAt, mentioned, type Person } from '#lib/mentions.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import Avatar from './Avatar.svelte';
 
-	let { taskId, comments }: { taskId: string; comments: Schemas['Comment'][] } = $props();
+	interface Props {
+		taskId: string;
+		comments: Schemas['Comment'][];
+		people: Person[];
+	}
+
+	let { taskId, comments, people }: Props = $props();
 
 	let content = $state('');
+	let field = $state<HTMLTextAreaElement>();
+	/** Lo escrito tras `@`; `null` si no se está mencionando a nadie. */
+	let typed = $state<string | null>(null);
+	let chosen: Person[] = [];
 	const action = new Action();
+
+	const suggested = $derived(
+		typed === null
+			? []
+			: people
+					.filter(({ name }) => name.toLowerCase().includes((typed ?? '').toLowerCase()))
+					.slice(0, 6)
+	);
+
+	let quiet: ReturnType<typeof setTimeout> | undefined;
+	let announced = 0;
+
+	function write() {
+		typed = mentionAt(content, field?.selectionStart ?? content.length);
+		// Un aviso cada tres segundos alcanza para que los demás lo vean.
+		if (Date.now() - announced > 3000) {
+			announced = Date.now();
+			live.typing(taskId, true);
+		}
+		clearTimeout(quiet);
+		quiet = setTimeout(rest, 4000);
+	}
+
+	function rest() {
+		clearTimeout(quiet);
+		if (announced > 0) live.typing(taskId, false);
+		announced = 0;
+	}
+
+	async function mention(person: Person) {
+		if (!field) return;
+		const { text, caret } = insertMention(content, field.selectionStart, person.name);
+		content = text;
+		chosen.push(person);
+		typed = null;
+		await tick();
+		field.focus();
+		field.setSelectionRange(caret, caret);
+	}
+
+	onDestroy(rest);
 
 	const removable = (comment: Schemas['Comment']) =>
 		session.membership?.role === 'ADMIN' ||
@@ -19,8 +73,12 @@
 		event.preventDefault();
 		await action.run(async () => {
 			const params = { path: { id: taskId } };
-			await body(api.POST('/v1/tasks/{id}/comments', { params, body: { content } }));
+			const comment = { content, mentions: mentioned(content, chosen) };
+			await body(api.POST('/v1/tasks/{id}/comments', { params, body: comment }));
+			rest();
 			content = '';
+			chosen = [];
+			typed = null;
 			await invalidateAll();
 		});
 	}
@@ -66,11 +124,25 @@
 			<textarea
 				class="textarea"
 				aria-label={t('Escribe un comentario')}
-				placeholder={t('Escribe un comentario')}
+				placeholder={t('Escribe un comentario. Usa @ para mencionar.')}
 				bind:value={content}
+				bind:this={field}
+				oninput={write}
+				onkeydown={(event) => {
+					if (event.key === 'Escape') typed = null;
+				}}
 				required
 				maxlength="5000"
 				rows="3"></textarea>
+			{#if suggested.length > 0}
+				<div class="people" role="group" aria-label={t('Mencionar a')}>
+					{#each suggested as person (person.id)}
+						<button type="button" class="btn btn-secondary btn-sm" onclick={() => mention(person)}>
+							{person.name}
+						</button>
+					{/each}
+				</div>
+			{/if}
 			<button class="btn btn-primary" disabled={action.running}>{t('Comentar')}</button>
 		</form>
 	{/if}
@@ -84,8 +156,14 @@
 		gap: var(--space-3);
 	}
 
-	form button {
+	form > button {
 		align-self: flex-start;
+	}
+
+	.people {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	article {
