@@ -1,8 +1,10 @@
 import { api, body } from '#lib/api/client.ts';
+import { TASKS } from '#lib/live.svelte.ts';
 import { session } from '#lib/session.svelte.ts';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ parent, params }) => {
+export const load: PageLoad = async ({ depends, parent, params }) => {
+	depends(TASKS);
 	const options = { params: { path: { id: params.id } } };
 	await parent();
 	const [project, team, milestones, members] = await Promise.all([
